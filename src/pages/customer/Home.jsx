@@ -1,148 +1,174 @@
-import {
-  BadgePercent,
-  ChevronRight,
-  CreditCard,
-  RefreshCcw,
-  ShieldCheck,
-  Sparkles,
-  Truck,
-} from 'lucide-react';
+import { ChevronRight, Gem, RotateCcw, ShieldCheck, Sparkles, Truck } from 'lucide-react';
+import { useMediaQuery } from '@mantine/hooks';
 import Icon from '../../components/layout/Icon';
+import DesktopLuxuryHome from './DesktopLuxuryHome';
 import { useCart } from '../../context/CartContext';
 import { useWishlist } from '../../context/WishlistContext';
 import { getPrimaryImageUrl, normalizeImageUrl, normalizeProducts } from '../../services/normalize';
-import { useGetBannersQuery, useGetProductsQuery } from '../../store/apiSlice';
-import './Home.css';
+import { useGetBannersQuery, useGetCategoriesQuery, useGetProductsQuery } from '../../store/apiSlice';
 
 const serviceHighlights = [
-  { icon: Truck, title: 'Free Delivery', subtitle: 'On all orders' },
-  { icon: ShieldCheck, title: '1 Year Warranty', subtitle: 'Official brand' },
-  { icon: BadgePercent, title: 'Best Offers', subtitle: 'On top brands' },
-  { icon: CreditCard, title: 'Secure Payment', subtitle: '100% safe' },
-];
-
-const phoneCategories = [
-  { label: 'iPhone', search: 'Apple' },
-  { label: 'Samsung', search: 'Samsung' },
-  { label: 'OnePlus', search: 'OnePlus' },
-  { label: 'Xiaomi', search: 'Xiaomi' },
-  { label: 'Accessories', search: 'Accessories' },
-];
-
-const purchaseBenefits = [
-  { icon: CreditCard, title: 'EMI Options', subtitle: 'Easy No Cost EMI' },
-  { icon: RefreshCcw, title: 'Exchange Offer', subtitle: 'Up to ₹9,000 Off' },
-  { icon: ShieldCheck, title: 'Buyback Guarantee', subtitle: 'Up to 12 Months' },
+  { icon: Truck, title: 'Free Shipping', subtitle: 'Above ₹4,999' },
+  { icon: Gem, title: 'Quality Checked', subtitle: 'Verified phones' },
+  { icon: RotateCcw, title: 'Easy Replacement', subtitle: '7-day support' },
+  { icon: ShieldCheck, title: 'Secure Payment', subtitle: '100% safe' },
 ];
 
 export default function Home({ navigate }) {
+  const isDesktop = useMediaQuery('(min-width: 1024px)');
   const { data: productData = [] } = useGetProductsQuery();
+  const { data: categories = [] } = useGetCategoriesQuery();
   const { data: banners = [] } = useGetBannersQuery();
   const catalog = normalizeProducts(productData || []);
-  const heroBanner = banners.find((banner) => banner.type === 'Hero') || {};
-  const bestSellers = catalog.filter((product) => product.isBestSeller).slice(0, 4);
-  const displayedProducts = (bestSellers.length >= 4 ? bestSellers : catalog).slice(0, 4);
-  const heroProduct = catalog.find((product) => getPrimaryImageUrl(product.images)) || catalog[0];
-  const heroImage = getPrimaryImageUrl(heroProduct?.images);
+  const heroBanners = banners.filter((banner) => banner.type === 'Hero');
+  const promoBanner = banners.find((banner) => ['Offer', 'Category', 'Sale', 'Hero'].includes(banner.type));
+
+  const featuredProducts = catalog.filter((product) => product.isFeatured || product.showOnHomepage).slice(0, 12);
+  const trendingProducts = catalog.filter((product) => product.showInTrending).slice(0, 12);
+  const newArrivalProducts = catalog.filter((product) => product.isNewArrival).slice(0, 12);
+  const instagramProducts = catalog.filter((product) => getPrimaryImageUrl(product.images)).slice(0, 12);
 
   return (
-    <div className="gb-home">
-      <div className="gb-home__shell">
-        <HeroBanner
-          banner={heroBanner}
-          image={heroImage}
-          product={heroProduct}
+    <>
+      <div className="bg-[#fcfaf7] lg:hidden">
+        <MobileHero banner={heroBanners[0] || promoBanner} navigate={navigate} />
+        <MobileServices />
+        <MobileCategoryScroller categories={categories} navigate={navigate} />
+        <MobileOfferStrip navigate={navigate} />
+        <MobileEditorialBanners banners={banners.filter((banner) => ['Offer', 'Category', 'Sale'].includes(banner.type))} navigate={navigate} />
+        <MobileProductSection
+          eyebrow="Trending Now"
+          title="Fast-moving phones"
+          products={trendingProducts.length ? trendingProducts : featuredProducts}
           navigate={navigate}
+          viewAllPath="/products?trending=true&collection=trending-now"
         />
-        <ServiceHighlights />
-        <CategoryRow catalog={catalog} navigate={navigate} />
-        <ExclusiveDeal navigate={navigate} />
-        <BestSellerSection products={displayedProducts} navigate={navigate} />
-        <PurchaseBenefits />
+        <MobileProductSection
+          eyebrow="New Arrivals"
+          title="Fresh drops this week"
+          products={newArrivalProducts.length ? newArrivalProducts : featuredProducts}
+          navigate={navigate}
+          viewAllPath="/products?newArrival=true&collection=new-arrivals"
+        />
       </div>
-    </div>
+
+      {isDesktop && (
+        <DesktopLuxuryHome
+          navigate={navigate}
+          categories={categories}
+          banners={banners}
+          catalog={catalog}
+          featuredProducts={featuredProducts}
+          trendingProducts={trendingProducts}
+          newArrivalProducts={newArrivalProducts}
+          instagramProducts={instagramProducts}
+        />
+      )}
+    </>
   );
 }
 
-function HeroBanner({ banner, image, product, navigate }) {
+function MobileHero({ banner, navigate }) {
   return (
-    <section className="gb-hero" aria-label="Featured phone">
-      <div className="gb-hero__copy">
-        <span className="gb-hero__tag">New launch</span>
-        <p className="gb-hero__brand">Grover Brothers presents</p>
-        <h1>{banner.title || product?.name || 'iPhone 15 Pro'}</h1>
-        <p className="gb-hero__line">Titanium. So strong. So light. So Pro.</p>
-        <p className="gb-hero__price">
-          From <strong>₹{formatPrice(product?.price || 134900)}</strong>
-        </p>
-        <button type="button" className="gb-button gb-button--light" onClick={() => navigate(banner.link || `/product?id=${product?._id || product?.id || ''}`)}>
-          Shop now <ChevronRight size={13} strokeWidth={2.4} />
+    <section className="px-3 pb-4 pt-3">
+      <button
+        type="button"
+        onClick={() => navigate(banner?.link || '/products')}
+        className="relative block w-full overflow-hidden rounded-[16px] bg-gradient-to-r from-[#eef3fa] via-[#f7f9fc] to-[#dce8f6] text-left shadow-[0_8px_20px_rgba(122,31,54,0.08)]"
+      >
+        {banner?.image && (
+          <img
+            src={normalizeImageUrl(banner.image)}
+            alt={banner.title || 'Hero banner'}
+            className="absolute inset-0 h-full w-full object-cover opacity-25"
+          />
+        )}
+        <div className="relative grid min-h-[178px] grid-cols-[1.2fr_124px] items-center gap-3 px-4 py-4">
+          <div className="min-w-0">
+            <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-[#2f6fc2]">New phone collection</p>
+            <h1 className="mt-2 text-[20px] font-semibold leading-[1.12] text-[#163b72]">
+              {banner?.title || 'Upgrade Your Phone'}
+            </h1>
+            <p className="mt-1.5 max-w-[190px] text-[12px] leading-[1.35] text-[#5e6d82]">
+              {banner?.subtitle || 'New and quality-checked pre-owned phones with warranty.'}
+            </p>
+            <div className="mt-3 inline-flex items-center rounded-full bg-white/90 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-[#163b72]">
+              Up to 50% off
+            </div>
+            <div className="mt-3">
+              <span className="inline-flex h-9 items-center rounded-[8px] bg-[#163b72] px-4 text-[10px] font-bold uppercase tracking-[0.08em] text-white">
+                Shop Now
+              </span>
+            </div>
+          </div>
+          <div className="relative flex h-[148px] items-end justify-center">
+            <div className="absolute inset-0 rounded-[18px] bg-white/60 blur-[2px]" />
+            <div className="relative h-full w-full overflow-hidden rounded-[24px] bg-white/80">
+              {banner?.image ? (
+                <img src={normalizeImageUrl(banner.image)} alt={banner.title || 'Phone collection'} className="h-full w-full object-cover object-top" />
+              ) : (
+                <div className="flex h-full items-center justify-center bg-gradient-to-b from-[#dfeaf7] to-[#d3e0f1] text-[11px] font-semibold text-[#163b72]">
+                  Grover Brothers
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </button>
+    </section>
+  );
+}
+
+function MobileServices() {
+  return (
+    <section className="px-3 pb-4">
+      <div className="grid grid-cols-4 gap-2 rounded-[16px] bg-white px-2.5 py-3.5 shadow-[0_6px_18px_rgba(15,23,42,0.04)]">
+        {serviceHighlights.map(({ icon: IconComp, title, subtitle }) => (
+          <div key={title} className="flex flex-col items-center text-center">
+            <div className="grid h-10 w-10 place-items-center rounded-full bg-[#eef3fa] text-[#2f6fc2]">
+              <IconComp className="h-4.5 w-4.5" strokeWidth={1.9} />
+            </div>
+            <p className="mt-2 text-[11px] font-semibold leading-3 text-[#1f2a44]">{title}</p>
+            <p className="mt-1 text-[9px] leading-3 text-slate-400">{subtitle}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function MobileCategoryScroller({ categories, navigate }) {
+  const visibleCategories = (categories || []).slice(0, 8);
+
+  return (
+    <section className="px-3 pb-4">
+      <div className="mb-3 flex items-center justify-between">
+        <div>
+          <p className="text-[12px] font-bold uppercase tracking-[0.2em] text-[#2f6fc2]">Shop by category</p>
+        </div>
+        <button type="button" onClick={() => navigate('/category')} className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-[0.08em] text-[#6b7280]">
+          View all
+          <ChevronRight className="h-3.5 w-3.5" />
         </button>
       </div>
-
-      <div className="gb-hero__visual">
-        {image ? (
-          <img src={normalizeImageUrl(image)} alt={product?.name || 'Featured smartphone'} />
-        ) : (
-          <div className="gb-hero__phone-fallback" aria-hidden="true">
-            <span />
-            <span />
-            <span />
-          </div>
-        )}
-      </div>
-
-      <div className="gb-hero__dots" aria-hidden="true">
-        <span className="is-active" />
-        <span />
-        <span />
-        <span />
-      </div>
-    </section>
-  );
-}
-
-function ServiceHighlights() {
-  return (
-    <section className="gb-services" aria-label="Store benefits">
-      {serviceHighlights.map(({ icon: BenefitIcon, title, subtitle }) => (
-        <div className="gb-services__item" key={title}>
-          <BenefitIcon aria-hidden="true" />
-          <strong>{title}</strong>
-          <small>{subtitle}</small>
-        </div>
-      ))}
-    </section>
-  );
-}
-
-function CategoryRow({ catalog, navigate }) {
-  return (
-    <section className="gb-section gb-categories">
-      <SectionHeading title="Shop by category" onViewAll={() => navigate('/products')} />
-      <div className="gb-categories__grid">
-        {phoneCategories.map((category) => {
-          const matchingProduct = catalog.find((product) => {
-            const value = `${product.brand || ''} ${product.name || ''} ${product.category?.name || product.category || ''}`.toLowerCase();
-            return value.includes(category.search.toLowerCase());
-          });
-          const image = getPrimaryImageUrl(matchingProduct?.images);
-
+      <div className="hide-scrollbar flex gap-3.5 overflow-x-auto pb-1">
+        {visibleCategories.map((category) => {
+          const categoryId = category._id || category.id || category.slug || '';
           return (
             <button
+              key={categoryId || category.name}
               type="button"
-              className="gb-category"
-              key={category.label}
-              onClick={() => navigate(`/products?search=${encodeURIComponent(category.search)}`)}
+              onClick={() => navigate(`/products?category=${categoryId}`)}
+              className="min-w-[68px] max-w-[68px] text-center"
             >
-              <span className="gb-category__image">
-                {image ? (
-                  <img src={normalizeImageUrl(image)} alt="" loading="lazy" />
+              <div className="mx-auto flex h-[60px] w-[60px] items-center justify-center overflow-hidden rounded-full bg-[#e7eef7] ring-1 ring-[#f0dfd3]">
+                {category.image ? (
+                  <img src={normalizeImageUrl(category.image)} alt={category.name} className="h-full w-full object-cover" />
                 ) : (
-                  <Icon name={category.label === 'Accessories' ? 'bag' : 'grid'} aria-hidden="true" />
+                  <span className="text-[11px] font-bold uppercase tracking-[0.04em] text-[#163b72]">{category.name?.slice(0, 2)}</span>
                 )}
-              </span>
-              <strong>{category.label}</strong>
+              </div>
+              <p className="mt-2 truncate text-[11px] font-medium text-[#1f2a44]">{category.name}</p>
             </button>
           );
         })}
@@ -151,123 +177,181 @@ function CategoryRow({ catalog, navigate }) {
   );
 }
 
-function ExclusiveDeal({ navigate }) {
+function MobileOfferStrip({ navigate }) {
   return (
-    <section className="gb-deal">
-      <span className="gb-deal__icon"><Sparkles aria-hidden="true" /></span>
-      <div className="gb-deal__copy">
-        <small>Exclusive deals</small>
-        <strong>Up to 20% off</strong>
-        <span>On selected smartphones</span>
-      </div>
-      <button type="button" className="gb-button gb-button--dark" onClick={() => navigate('/products?discount=20')}>
-        Shop now
+    <section className="px-3 pb-4">
+      <button
+        type="button"
+        onClick={() => navigate('/products?discount=20')}
+        className="flex w-full items-center justify-between rounded-[14px] bg-gradient-to-r from-[#edf3fb] via-[#f6f8fc] to-[#eef3fa] px-4 py-3.5 text-left shadow-[0_6px_18px_rgba(122,31,54,0.05)]"
+      >
+        <div className="flex items-center gap-3">
+          <div className="grid h-9 w-9 place-items-center rounded-full bg-white text-[#2f6fc2] shadow-sm">
+            <Sparkles className="h-4.5 w-4.5" strokeWidth={2} />
+          </div>
+          <div>
+            <p className="text-[12px] font-semibold text-[#1f2a44]">Phone deals are live</p>
+            <p className="mt-0.5 text-[10px] text-[#6b7280]">Save more on selected new and pre-owned phones</p>
+          </div>
+        </div>
+        <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#163b72]">Shop now</span>
       </button>
     </section>
   );
 }
 
-function BestSellerSection({ products, navigate }) {
+function MobileEditorialBanners({ banners, navigate }) {
+  const cards = (banners || []).slice(0, 3);
+  if (!cards.length) return null;
+
   return (
-    <section className="gb-section gb-products">
-      <SectionHeading title="Best sellers" onViewAll={() => navigate('/products?bestSeller=true')} />
-      <div className="gb-products__grid">
-        {products.map((product, index) => (
-          <HomeProductCard product={product} index={index} navigate={navigate} key={product._id || product.id || product.slug} />
+    <section className="px-3 pb-4">
+      <div className="mb-3 flex items-center justify-between">
+        <div>
+          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#2f6fc2]">Featured phones</p>
+        </div>
+        <button type="button" onClick={() => navigate('/products')} className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-[0.08em] text-[#6b7280]">
+          View all
+          <ChevronRight className="h-3.5 w-3.5" />
+        </button>
+      </div>
+      <div className="grid grid-cols-3 gap-2">
+        {cards.map((banner, index) => (
+          <button
+            key={banner._id || banner.title || index}
+            type="button"
+            onClick={() => navigate(banner.link || '/products')}
+            className="relative overflow-hidden rounded-[12px] bg-[#e6edf6] text-left shadow-[0_6px_16px_rgba(15,23,42,0.05)]"
+          >
+            <div className="aspect-[0.92]">
+              {banner.image ? (
+                <img src={normalizeImageUrl(banner.image)} alt={banner.title || 'Phone collection'} className="h-full w-full object-cover" />
+              ) : (
+                <div className="flex h-full items-end bg-gradient-to-br from-[#dfe9f5] to-[#cfdef0] p-3">
+                  <span className="text-[11px] font-semibold text-[#163b72]">{banner.title || 'Grover pick'}</span>
+                </div>
+              )}
+            </div>
+            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#172a46]/85 via-[#172a46]/25 to-transparent px-2.5 py-2">
+              <p className="line-clamp-2 text-[10px] font-semibold leading-3 text-white">{banner.title || 'Featured phones'}</p>
+            </div>
+          </button>
         ))}
       </div>
     </section>
   );
 }
 
-function SectionHeading({ title, onViewAll }) {
-  return (
-    <div className="gb-section__heading">
-      <h2>{title}</h2>
-      <button type="button" onClick={onViewAll}>
-        View all <ChevronRight aria-hidden="true" />
-      </button>
-    </div>
-  );
-}
-
-function HomeProductCard({ product, index, navigate }) {
-  const cart = useCart();
-  const wishlist = useWishlist();
-  const productId = product._id || product.id || product.slug;
-  const image = getPrimaryImageUrl(product.images);
-  const isWishlisted = wishlist.items.some((item) => (item._id || item.id || item.slug) === productId);
-  const discount = Number(product.discountPercentage || calculateDiscount(product.originalPrice, product.price));
-  const badge = product.condition === 'Pre-Owned' || product.condition === 'Refurbished'
-    ? product.condition
-    : index === 0 || product.isBestSeller
-      ? 'Bestseller'
-      : 'Exclusive';
+function MobileProductSection({ eyebrow, title, products, navigate, viewAllPath }) {
+  if (!products?.length) return null;
 
   return (
-    <article className="gb-product-card">
-      <button type="button" className="gb-product-card__main" onClick={() => navigate(`/product?id=${productId}`)}>
-        <span className="gb-product-card__image">
-          {image ? (
-            <img src={normalizeImageUrl(image)} alt={product.name} loading="lazy" />
-          ) : (
-            <span className="gb-product-card__fallback">GB</span>
-          )}
-          <span className={`gb-product-card__badge${badge === 'Exclusive' ? ' is-blue' : ''}`}>{badge}</span>
-        </span>
-        <span className="gb-product-card__details">
-          <strong title={product.name}>{product.name}</strong>
-          <small>{[product.storage || product.sizes?.[0], product.condition].filter(Boolean).join(' · ')}</small>
-          <span className="gb-product-card__prices">
-            <b>₹{formatPrice(product.price)}</b>
-            {product.originalPrice > product.price && <del>₹{formatPrice(product.originalPrice)}</del>}
-          </span>
-          {discount > 0 && <em>{discount}% off</em>}
-        </span>
-      </button>
-      <button
-        type="button"
-        className={`gb-product-card__heart${isWishlisted ? ' is-active' : ''}`}
-        onClick={() => wishlist.toggleWishlist(product)}
-        aria-label={isWishlisted ? `Remove ${product.name} from wishlist` : `Add ${product.name} to wishlist`}
-      >
-        <Icon name="heart" />
-      </button>
-      <button
-        type="button"
-        className="gb-product-card__add"
-        onClick={() => cart.addToCart(product)}
-        aria-label={`Add ${product.name} to cart`}
-      >
-        <Icon name="bag" />
-      </button>
-    </article>
-  );
-}
-
-function PurchaseBenefits() {
-  return (
-    <section className="gb-purchase-benefits" aria-label="Purchase options">
-      {purchaseBenefits.map(({ icon: BenefitIcon, title, subtitle }) => (
-        <div key={title} className="gb-purchase-benefits__item">
-          <span><BenefitIcon aria-hidden="true" /></span>
-          <div>
-            <strong>{title}</strong>
-            <small>{subtitle}</small>
-          </div>
+    <section className="px-3 pb-4">
+      <div className="mb-3 flex items-center justify-between">
+        <div>
+          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#2f6fc2]">{eyebrow}</p>
         </div>
-      ))}
+        <button type="button" onClick={() => navigate(viewAllPath || '/products')} className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-[0.08em] text-[#6b7280]">
+          View all
+          <ChevronRight className="h-3.5 w-3.5" />
+        </button>
+      </div>
+      <MobileCompactProductGrid products={products} navigate={navigate} title={title} />
     </section>
   );
 }
 
-function calculateDiscount(originalPrice, price) {
-  const original = Number(originalPrice || 0);
-  const current = Number(price || 0);
-  if (!original || !current || original <= current) return 0;
-  return Math.round(((original - current) / original) * 100);
+function MobileCompactProductGrid({ products, navigate, title }) {
+  return (
+    <div className="hide-scrollbar -mx-0.5 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1">
+      {products.map((product) => (
+        <MobileCompactProductCard key={product.id} product={product} navigate={navigate} sectionTitle={title} />
+      ))}
+    </div>
+  );
 }
 
-function formatPrice(value) {
-  return Number(value || 0).toLocaleString('en-IN');
+function MobileCompactProductCard({ product, navigate, sectionTitle }) {
+  const cart = useCart();
+  const wishlist = useWishlist();
+  const productId = product._id || product.id || product.slug;
+  const isWishlisted = wishlist.items.some((item) => (item._id || item.id || item.slug) === productId);
+  const image = getPrimaryImageUrl(product.images);
+  const cartItem = cart.getCartItem(product);
+
+  const badge = product.isBestSeller
+    ? { label: 'BESTSELLER', className: 'bg-[#f59e0b] text-white' }
+    : product.isNewArrival
+      ? { label: 'NEW', className: 'bg-[#22c55e] text-white' }
+      : product.showInTrending || sectionTitle === 'Fast-moving phones'
+        ? { label: 'TREND', className: 'bg-[#10b981] text-white' }
+        : null;
+
+  return (
+    <article className="min-w-0 shrink-0 snap-start basis-[calc(50%-6px)]">
+      <div
+        role="button"
+        tabIndex={0}
+        onClick={() => navigate(`/product?id=${productId}`)}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            navigate(`/product?id=${productId}`);
+          }
+        }}
+        className="block w-full cursor-pointer text-left"
+      >
+        <div className="relative overflow-hidden rounded-[14px] bg-[#e7eef7] shadow-[0_4px_12px_rgba(15,23,42,0.06)]">
+          <div className="aspect-[0.92]">
+            {image ? (
+              <img src={normalizeImageUrl(image)} alt={product.name} className="h-full w-full object-cover" loading="lazy" />
+            ) : (
+              <div className="flex h-full items-center justify-center bg-gradient-to-br from-[#dfeaf7] to-[#cbdcf1] text-[12px] font-semibold text-[#163b72]">
+                Grover
+              </div>
+            )}
+          </div>
+          {badge && (
+            <span className={`absolute left-2 top-2 rounded-[4px] px-2 py-0.5 text-[8px] font-black uppercase tracking-[0.05em] ${badge.className}`}>
+              {badge.label}
+            </span>
+          )}
+          <button
+            type="button"
+            onClick={(event) => {
+              event.stopPropagation();
+              wishlist.toggleWishlist(product);
+            }}
+            className={`absolute right-2 top-2 grid h-7 w-7 place-items-center rounded-full bg-white/95 shadow-sm ${isWishlisted ? 'text-rose' : 'text-slate-500'}`}
+            aria-label={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
+          >
+            <Icon name="heart" className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      </div>
+      <div className="px-1 pt-2">
+        <button type="button" onClick={() => navigate(`/product?id=${productId}`)} className="block w-full text-left">
+          <p className="truncate text-[11px] font-semibold leading-[1.3] text-[#1f2a44]" title={product.name}>{product.name}</p>
+          <p className="mt-0.5 truncate text-[10px] text-slate-500" title={product.condition}>{[product.condition, product.storage || product.sizes?.[0]].filter(Boolean).join(' · ')}</p>
+        </button>
+        <div className="mt-2 flex items-start justify-between gap-2">
+          <div className="min-w-0">
+            <div className="flex items-center gap-1">
+              <span className="text-[13px] font-bold text-charcoal">Rs. {product.price}</span>
+              <span className="truncate text-[9px] text-slate-400 line-through">Rs. {product.originalPrice}</span>
+            </div>
+            <p className="mt-0.5 text-[9px] font-bold text-rose">({product.discountPercentage}% OFF)</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => cart.addToCart(product)}
+            className={`grid h-7 w-7 shrink-0 place-items-center rounded-full border border-[#e7e5e4] ${cartItem ? 'bg-emerald-50 text-emerald-700' : 'bg-white text-slate-600'}`}
+            aria-label={cartItem ? 'Add more to cart' : 'Add to cart'}
+          >
+            <Icon name="bag" className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      </div>
+    </article>
+  );
 }
