@@ -6,5 +6,5 @@ export function getApiBaseUrl() {
 
   if (configuredUrl) return configuredUrl;
   if (isLocalPage) return 'http://localhost:5000/api';
-  return 'https://groverbrothersbackend.onrender.co/api';
+  return 'https://groverbrothersbackend.onrender.com/api';
 }
