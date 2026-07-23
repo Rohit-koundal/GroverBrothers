@@ -1,0 +1,350 @@
+import { useState } from 'react';
+import {
+  ArrowRight,
+  BadgePercent,
+  Bell,
+  BookOpen,
+  Briefcase,
+  FileText,
+  Headphones,
+  HelpCircle,
+  Leaf,
+  LockKeyhole,
+  MapPin,
+  MessageCircle,
+  Newspaper,
+  Package,
+  RefreshCcw,
+  ShieldCheck,
+  Shirt,
+  ShoppingBag,
+  Sparkles,
+  Star,
+  Store,
+  Tag,
+  Truck,
+  XCircle,
+} from 'lucide-react';
+import {
+  IconBrandApple,
+  IconBrandFacebook,
+  IconBrandGooglePlay,
+  IconBrandInstagram,
+  IconBrandPinterest,
+  IconBrandYoutube,
+} from '@tabler/icons-react';
+import logo from '../../assets/samira-collection-logo.svg';
+import { useGetSettingsQuery } from '../../store/apiSlice';
+import './Footer.css';
+
+const shoppingLinks = [
+  ['New Arrivals', '/products?newArrival=true'],
+  ['New Phones', '/products?condition=New'],
+  ['Pre-Owned Phones', '/products?condition=Pre-Owned'],
+  ['Apple iPhone', '/products?search=Apple'],
+  ['Samsung Galaxy', '/products?search=Samsung'],
+  ['OnePlus', '/products?search=OnePlus'],
+  ['Feature Phones', '/products?search=Feature Phone'],
+  ['Chargers & Audio', '/products?search=Accessory'],
+  ['Accessories', '/products?search=Accessory'],
+  ['Sale', '/products?discount=20'],
+];
+
+const policyLinks = [
+  ['Track Your Order', '/orders'],
+  ['Returns & Refunds', '/return-policy'],
+  ['Shipping Policy', '/contact'],
+  ['Cancellation Policy', '/contact'],
+  ['Phone Buying Guide', '/contact'],
+  ['FAQs', '/contact'],
+  ['Warranty Support', '/contact'],
+  ['Store Locator', '/contact'],
+  ['Contact Us', '/contact'],
+];
+
+const aboutLinks = [
+  ['Our Story', '/contact'],
+  ['Why Grover Brothers', '/contact'],
+  ['Reviews', '/products?bestSeller=true'],
+  ['Careers', '/contact'],
+  ['Press', '/contact'],
+  ['Sustainability', '/contact'],
+  ['Blog', '/contact'],
+  ['Affiliate Program', '/contact'],
+];
+
+const socialLinks = [
+  ['Facebook', IconBrandFacebook],
+  ['Instagram', IconBrandInstagram],
+  ['Pinterest', IconBrandPinterest],
+  ['YouTube', IconBrandYoutube],
+];
+
+const serviceItems = [
+  ['100% Authentic', 'Genuine products, always', ShieldCheck],
+  ['Free Shipping', 'On orders above ₹999', Truck],
+  ['Easy Returns', 'Hassle-free returns', RefreshCcw],
+  ['Secure Payments', '100% safe & secure', LockKeyhole],
+  ['Customer Support', "We're here to help", Headphones],
+];
+
+const appPerks = [
+  ['Exclusive Deals', Tag],
+  ['Order Alerts', Bell],
+  ['Easy Returns', BadgePercent],
+];
+
+const payments = ['visa', 'mastercard', 'rupay', 'upi', 'paytm', 'gpay', 'phonepe', 'paypal'];
+
+const footerLinkIcons = {
+  'New Arrivals': Sparkles,
+  'New Phones': Sparkles,
+  'Pre-Owned Phones': ShoppingBag,
+  'Apple iPhone': Shirt,
+  'Samsung Galaxy': Shirt,
+  OnePlus: Shirt,
+  'Feature Phones': Shirt,
+  'Chargers & Audio': ShoppingBag,
+  Accessories: Tag,
+  Sale: BadgePercent,
+  'Track Your Order': Package,
+  'Returns & Refunds': RefreshCcw,
+  'Shipping Policy': Truck,
+  'Cancellation Policy': XCircle,
+  'Phone Buying Guide': Shirt,
+  FAQs: HelpCircle,
+  'Warranty Support': ShieldCheck,
+  'Store Locator': MapPin,
+  'Contact Us': MessageCircle,
+  'Our Story': BookOpen,
+  'Why Grover Brothers': Star,
+  Reviews: Star,
+  Careers: Briefcase,
+  Press: Newspaper,
+  Sustainability: Leaf,
+  Blog: FileText,
+  'Affiliate Program': Store,
+};
+
+const legalLinks = [
+  ['Terms & Conditions', '/terms', FileText],
+  ['Privacy Policy', '/privacy-policy', ShieldCheck],
+  ['Return Policy', '/return-policy', RefreshCcw],
+  ['Sitemap', '/products', MapPin],
+];
+
+export default function Footer({ navigate }) {
+  const { data: settings = {} } = useGetSettingsQuery();
+  const [email, setEmail] = useState('');
+  const [newsletterStatus, setNewsletterStatus] = useState('');
+
+  const go = (path) => {
+    if (navigate) navigate(path);
+  };
+  const socialUrls = settings.socialLinks || {};
+  const appLinks = settings.appLinks || {};
+  const supportEmail = settings.contactEmail || '';
+  const openExternal = (url, fallbackPath = '/contact') => {
+    if (!url) {
+      go(fallbackPath);
+      return;
+    }
+    window.open(url, '_blank', 'noopener,noreferrer');
+  };
+  const subscribe = (event) => {
+    event.preventDefault();
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail) {
+      setNewsletterStatus('Please enter your email.');
+      return;
+    }
+    if (supportEmail) {
+      window.location.href = `mailto:${supportEmail}?subject=${encodeURIComponent('Newsletter subscription')}&body=${encodeURIComponent(`Please add ${trimmedEmail} to the Grover Brothers newsletter.`)}`;
+    }
+    setNewsletterStatus('Thank you for subscribing.');
+    setEmail('');
+  };
+
+  return (
+    <footer className="sc-footer" aria-label="Grover Brothers footer">
+      <div className="sc-footer__top">
+        <section className="sc-footer__brand">
+          <button type="button" className="sc-footer__logo-link" onClick={() => go('/')}>
+            <img src={logo} alt="Grover Brothers" className="sc-footer__logo" />
+          </button>
+          <p>{settings.footerText || 'New and quality-checked pre-owned phones with honest grading, warranty and support.'}</p>
+          <SocialRow socialUrls={socialUrls} onOpen={openExternal} />
+        </section>
+
+        <FooterColumn title="Online Shopping" links={shoppingLinks} navigate={go} />
+        <FooterColumn title="Customer Policies" links={policyLinks} navigate={go} />
+        <FooterColumn title="About" links={aboutLinks} navigate={go} />
+
+        <section className="sc-footer__app">
+          <h2>Experience Grover Brothers App</h2>
+          <p>Shop on the go &amp; get exclusive app-only offers.</p>
+          <div className="sc-footer__stores" aria-label="Download app">
+            <button type="button" className="sc-footer__store" onClick={() => openExternal(appLinks.googlePlay || appLinks.playStore)}>
+              <IconBrandGooglePlay size={24} aria-hidden="true" />
+              <span>
+                <small>Get it on</small>
+                Google Play
+              </span>
+            </button>
+            <button type="button" className="sc-footer__store" onClick={() => openExternal(appLinks.appStore || appLinks.appleStore)}>
+              <IconBrandApple size={26} aria-hidden="true" />
+              <span>
+                <small>Download on the</small>
+                App Store
+              </span>
+            </button>
+          </div>
+          <div className="sc-footer__perks">
+            {appPerks.map(([label, Icon]) => (
+              <div key={label} className="sc-footer__perk">
+                <Icon size={22} aria-hidden="true" />
+                <span>{label}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="sc-footer__connect">
+          <h2>Keep In Touch</h2>
+          <p>Be the first to know about phone arrivals, price drops &amp; exclusive offers.</p>
+          <form className="sc-footer__email" onSubmit={subscribe}>
+            <input
+              type="email"
+              placeholder="Enter your email"
+              aria-label="Email address"
+              value={email}
+              onChange={(event) => {
+                setEmail(event.currentTarget.value);
+                if (newsletterStatus) setNewsletterStatus('');
+              }}
+            />
+            <button type="submit" aria-label="Subscribe">
+              <ArrowRight size={18} aria-hidden="true" />
+            </button>
+          </form>
+          {newsletterStatus ? <p className="sc-footer__form-status">{newsletterStatus}</p> : null}
+          <div className="sc-footer__or">
+            <span />
+            OR
+            <span />
+          </div>
+          <p className="sc-footer__social-title">Connect with us on</p>
+          <SocialRow socialUrls={socialUrls} onOpen={openExternal} />
+        </section>
+      </div>
+
+      <div className="sc-footer__service-strip">
+        {serviceItems.map(([title, subtitle, Icon]) => (
+          <div key={title} className="sc-footer__service">
+            <Icon size={32} aria-hidden="true" />
+            <span>
+              <strong>{title}</strong>
+              <small>{subtitle}</small>
+            </span>
+          </div>
+        ))}
+      </div>
+
+      <div className="sc-footer__payment-row">
+        <div className="sc-footer__payments">
+          <strong>We Accept</strong>
+          {payments.map((item) => (
+            <PaymentIcon key={item} type={item} />
+          ))}
+        </div>
+        <nav className="sc-footer__legal" aria-label="Footer legal links">
+          {legalLinks.map(([label, path, Icon]) => (
+            <button key={label} type="button" onClick={() => go(path)}>
+              <Icon size={14} aria-hidden="true" />
+              {label}
+            </button>
+          ))}
+        </nav>
+      </div>
+
+      <div className="sc-footer__bottom">
+        <p>© 2026 Grover Brothers. All Rights Reserved.</p>
+        <p>Made with <span aria-hidden="true">♥</span> for phone lovers</p>
+      </div>
+    </footer>
+  );
+}
+
+function FooterColumn({ title, links, navigate }) {
+  return (
+    <nav className="sc-footer__column" aria-label={title}>
+      <h2>{title}</h2>
+      {links.map(([label, path]) => {
+        const Icon = footerLinkIcons[label] || ArrowRight;
+        return (
+          <button key={label} type="button" onClick={() => navigate(path)} className={label === 'Sale' ? 'sc-footer__sale' : ''}>
+            <Icon className="sc-footer__link-icon" size={13} aria-hidden="true" />
+            {label}
+          </button>
+        );
+      })}
+    </nav>
+  );
+}
+
+function SocialRow({ socialUrls = {}, onOpen }) {
+  return (
+    <div className="sc-footer__social">
+      {socialLinks.map(([label, Icon]) => (
+        <button key={label} type="button" aria-label={label} onClick={() => onOpen?.(socialUrls[label.toLowerCase()] || socialUrls[label])}>
+          <Icon size={16} aria-hidden="true" />
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function PaymentIcon({ type }) {
+  const labels = {
+    visa: 'Visa',
+    mastercard: 'Mastercard',
+    rupay: 'RuPay',
+    upi: 'UPI',
+    paytm: 'Paytm',
+    gpay: 'Google Pay',
+    phonepe: 'PhonePe',
+    paypal: 'PayPal',
+  };
+
+  if (type === 'mastercard') {
+    return (
+      <span className="sc-footer__pay-icon sc-footer__pay-icon--mastercard" aria-label={labels[type]} title={labels[type]}>
+        <i />
+        <i />
+      </span>
+    );
+  }
+
+  if (type === 'gpay') {
+    return (
+      <span className="sc-footer__pay-icon sc-footer__pay-icon--gpay" aria-label={labels[type]} title={labels[type]}>
+        <b>G</b>
+        <span>Pay</span>
+      </span>
+    );
+  }
+
+  if (type === 'phonepe') {
+    return (
+      <span className="sc-footer__pay-icon sc-footer__pay-icon--phonepe" aria-label={labels[type]} title={labels[type]}>
+        <b>पे</b>
+      </span>
+    );
+  }
+
+  return (
+    <span className={`sc-footer__pay-icon sc-footer__pay-icon--${type}`} aria-label={labels[type]} title={labels[type]}>
+      <span>{labels[type]}</span>
+    </span>
+  );
+}
