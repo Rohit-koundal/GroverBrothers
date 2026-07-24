@@ -65,14 +65,15 @@ export const IMPORT_TYPES = {
     description: 'Homepage, category, cart, and offer banners',
     uniqueFields: [],
     fields: [
-      field('title', 'Title', { required: true, minLength: 2, sample: 'iPhone 15 Pro' }),
+      field('title', 'Title', { required: true, minLength: 2, sample: 'iPhone 15 Pro', aliases: ['Banner Title'] }),
       field('subtitle', 'Subtitle', { sample: 'Titanium. So strong. So light. So Pro.' }),
       field('image', 'Image URL', { required: true, url: true, sample: 'https://example.com/banner.jpg' }),
-      field('buttonText', 'Button Text', { sample: 'Shop Now' }),
-      field('link', 'Link', { link: true, sample: '/products?brand=Apple' }),
-      selectField('type', 'Type', ['Hero', 'Offer', 'Category', 'Sale'], { sample: 'Hero' }),
+      field('buttonText', 'Button Text', { sample: 'Shop Now', aliases: ['CTA Label'] }),
+      field('link', 'Link', { link: true, sample: '/products?brand=Apple', aliases: ['Redirect Link'] }),
+      selectField('type', 'Type', ['Hero', 'Offer', 'Category', 'Sale'], { sample: 'Hero', aliases: ['Banner Type'] }),
       selectField('position', 'Position', ['Home - Top', 'Home - Middle', 'Home - Bottom', 'Cart - Bottom', 'Category - Featured', 'Offer Strip'], { sample: 'Home - Top' }),
       numberField('displayOrder', 'Display Order', { min: 0, integer: true, sample: '1' }),
+      numberField('views', 'Views', { min: 0, integer: true, sample: '0' }),
       booleanField('isActive', 'Active', true),
     ],
   },
@@ -603,6 +604,7 @@ export function normalizeImportedCsv(config, parsed) {
   config.fields.forEach((item) => {
     fieldsByHeader.set(normalizeHeader(item.key), item);
     fieldsByHeader.set(normalizeHeader(item.label), item);
+    (item.aliases || []).forEach((alias) => fieldsByHeader.set(normalizeHeader(alias), item));
   });
 
   const mappedHeaders = parsed.headers.map((header) => ({
@@ -667,6 +669,10 @@ function normalizeCsvValue(fieldConfig, incomingValue) {
       b: 'Fair',
     };
     return legacyGrades[value.toLowerCase()] || value;
+  }
+
+  if (fieldConfig.key === 'type' && value.toLowerCase() === 'promotional') {
+    return 'Offer';
   }
 
   return value;

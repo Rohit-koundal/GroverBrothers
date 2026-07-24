@@ -84,6 +84,32 @@ describe('BulkImport', () => {
     expect(row.isActive).toBe('false');
   });
 
+  test('accepts the readable banner template headers and promotional type', () => {
+    const parsed = {
+      headers: ['Banner Title', 'Subtitle', 'CTA Label', 'Redirect Link', 'Image URL', 'Banner Type', 'Position', 'Display Order', 'Views', 'Active'],
+      rows: [{
+        'Banner Title': 'Samsung Galaxy Innovation',
+        Subtitle: 'Discover premium Galaxy smartphones.',
+        'CTA Label': 'Shop Samsung',
+        'Redirect Link': '/category/samsung',
+        'Image URL': 'https://example.com/samsung-banner.jpg',
+        'Banner Type': 'Promotional',
+        Position: 'Home - Middle',
+        'Display Order': '3',
+        Views: '0',
+        Active: 'Yes',
+      }],
+    };
+
+    const [row] = normalizeImportedCsv(IMPORT_TYPES.banners, parsed);
+    expect(row.title).toBe('Samsung Galaxy Innovation');
+    expect(row.buttonText).toBe('Shop Samsung');
+    expect(row.link).toBe('/category/samsung');
+    expect(row.type).toBe('Offer');
+    expect(row.views).toBe('0');
+    expect(row.isActive).toBe('true');
+  });
+
   test('rejects a product category that does not exist in the database list', () => {
     const row = {
       name: 'Phone X',
