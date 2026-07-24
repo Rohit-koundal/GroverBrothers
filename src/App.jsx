@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { Component, lazy, Suspense, useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { MantineProvider, createTheme } from '@mantine/core';
 import { AuthProvider } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
@@ -14,6 +14,7 @@ import MobileOverlayLoader from './components/ui/MobileOverlayLoader';
 import { useAuth } from './context/AuthContext';
 import { getMobileLoaderSnapshot, subscribeMobileLoader } from './utils/mobileLoader';
 import { createStoragePlan } from './utils/userStorage';
+import Banners from './pages/admin/Banners';
 
 const Home = lazy(() => import('./pages/customer/Home'));
 const Products = lazy(() => import('./pages/customer/Products'));
@@ -44,14 +45,12 @@ const Orders = lazy(() => import('./pages/admin/Orders'));
 const AdminOrderDetail = lazy(() => import('./pages/admin/OrderDetail'));
 const Customers = lazy(() => import('./pages/admin/Customers'));
 const Coupons = lazy(() => import('./pages/admin/Coupons'));
-const Banners = lazy(() => import('./pages/admin/Banners'));
 const Reviews = lazy(() => import('./pages/admin/Reviews'));
 const Returns = lazy(() => import('./pages/admin/Returns'));
 const Inventory = lazy(() => import('./pages/admin/Inventory'));
 const Reports = lazy(() => import('./pages/admin/Reports'));
 const Settings = lazy(() => import('./pages/admin/Settings'));
 const ReelProductImport = lazy(() => import('./pages/admin/ReelProductImport'));
-const reelImportEnabled = process.env.REACT_APP_ENABLE_REEL_PRODUCT_IMPORT === 'true';
 
 const customerRoutes = {
   '/': Home,
@@ -98,7 +97,7 @@ const adminRoutes = {
   '/admin/inventory': Inventory,
   '/admin/reports': Reports,
   '/admin/settings': Settings,
-  ...(reelImportEnabled ? { '/admin/reel-import': ReelProductImport } : {}),
+  '/admin/reel-import': ReelProductImport,
 };
 
 const groverTheme = createTheme({
@@ -170,9 +169,11 @@ function AppShell({ route, navigate }) {
     return customerRoutes[routePath] || Home;
   }, [isAdmin, routePath]);
   const page = (
-    <Suspense fallback={<RouteFallback />}>
-      <Page navigate={navigate} route={route} />
-    </Suspense>
+    <RouteErrorBoundary key={routePath}>
+      <Suspense fallback={<RouteFallback />}>
+        <Page navigate={navigate} route={route} />
+      </Suspense>
+    </RouteErrorBoundary>
   );
 
   useEffect(() => {
@@ -314,4 +315,39 @@ function RouteFallback() {
       </div>
     </>
   );
+}
+
+class RouteErrorBoundary extends Component {
+  constructor(props) {
+    super(props);
+    this.state = { failed: false };
+  }
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  componentDidCatch(error) {
+    console.error('Route rendering failed', error);
+  }
+
+  render() {
+    if (!this.state.failed) return this.props.children;
+
+    return (
+      <section className="grid min-h-[60vh] place-items-center px-4 py-10">
+        <div className="w-full max-w-md rounded-3xl bg-white p-6 text-center shadow-xl">
+          <h1 className="text-xl font-black text-charcoal">This page could not load</h1>
+          <p className="mt-2 text-sm font-semibold text-slate-500">Refresh once to load the latest admin files.</p>
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="mt-5 rounded-xl bg-wine px-5 py-3 text-sm font-black text-white"
+          >
+            Reload page
+          </button>
+        </div>
+      </section>
+    );
+  }
 }

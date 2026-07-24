@@ -119,11 +119,15 @@ export default function BannerForm({
   );
 }
 
-function Field({ label, className = '', ...props }) {
+function Field({ label, className = '', onChange, ...props }) {
   return (
     <div className={className}>
       <FieldLabel>{label}</FieldLabel>
-      <TextInput className="mt-2" {...props} />
+      <TextInput
+        className="mt-2"
+        onChange={(event) => onChange?.(event.target.value)}
+        {...props}
+      />
     </div>
   );
 }
