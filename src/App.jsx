@@ -51,6 +51,7 @@ const Inventory = lazy(() => import('./pages/admin/Inventory'));
 const Reports = lazy(() => import('./pages/admin/Reports'));
 const Settings = lazy(() => import('./pages/admin/Settings'));
 const ReelProductImport = lazy(() => import('./pages/admin/ReelProductImport'));
+const BulkImport = lazy(() => import('./pages/admin/BulkImport'));
 
 const customerRoutes = {
   '/': Home,
@@ -98,6 +99,7 @@ const adminRoutes = {
   '/admin/reports': Reports,
   '/admin/settings': Settings,
   '/admin/reel-import': ReelProductImport,
+  '/admin/bulk-import': BulkImport,
 };
 
 const groverTheme = createTheme({

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ChevronRight, LayoutDashboard, Package, PlusCircle, Tags, ShoppingBag, Users, Ticket, Image, Star, RefreshCcw, Boxes, BarChart3, Settings, FilePlus2, GitBranch, Video } from 'lucide-react';
+import { ChevronRight, LayoutDashboard, Package, PlusCircle, Tags, ShoppingBag, Users, Ticket, Image, Star, RefreshCcw, Boxes, BarChart3, Settings, FilePlus2, GitBranch, Video, FileSpreadsheet } from 'lucide-react';
 
 const links = [
   ['Dashboard', '/admin'],
@@ -7,6 +7,7 @@ const links = [
   ['Add Product', '/admin/products/add'],
   ['Product Drafts', '/admin/product-drafts'],
   ['Reel Product Import', '/admin/reel-import'],
+  ['Bulk Import', '/admin/bulk-import'],
   ['Categories', '/admin/categories'],
   ['Variant Groups', '/admin/variant-groups'],
   ['Orders', '/admin/orders'],
@@ -107,6 +108,7 @@ function iconForLabel(label) {
     'Add Product': <PlusCircle className="h-4 w-4" />,
     'Product Drafts': <FilePlus2 className="h-4 w-4" />,
     'Reel Product Import': <Video className="h-4 w-4" />,
+    'Bulk Import': <FileSpreadsheet className="h-4 w-4" />,
     Categories: <Tags className="h-4 w-4" />,
     'Variant Groups': <GitBranch className="h-4 w-4" />,
     Orders: <ShoppingBag className="h-4 w-4" />,

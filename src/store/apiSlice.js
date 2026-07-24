@@ -162,6 +162,9 @@ export const samiraApi = createApi({
 
 function tagsForPath(path = '', mutation = false) {
   if (path.includes('/auth/')) return ['Auth'];
+  if (path.includes('/admin/bulk-import')) return mutation
+    ? ['Products', 'AdminProducts', 'Categories', 'AdminCategories', 'Banners', 'Coupons', 'AdminDashboard', 'Inventory']
+    : [];
   if (path.includes('/admin/dashboard')) return ['AdminDashboard'];
   if (path.includes('/admin/products')) return mutation ? ['AdminProducts', 'Products', 'AdminDashboard'] : ['AdminProducts'];
   if (path.includes('/admin/categories')) return mutation ? ['AdminCategories', 'Categories'] : ['AdminCategories'];

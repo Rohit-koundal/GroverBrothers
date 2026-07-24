@@ -101,6 +101,7 @@ function toCustomerError(error, path, fallbackMessage) {
   customerError.status = status;
   customerError.code = data.code;
   customerError.details = message;
+  customerError.errors = Array.isArray(data.errors) ? data.errors : [];
   return customerError;
 }
 
